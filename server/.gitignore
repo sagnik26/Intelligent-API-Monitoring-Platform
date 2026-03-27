@@ -1,0 +1,13 @@
+node_modules
+.env
+logs/
+package-lock.json
+yarn.lock
+.DS_Store
+.idea
+.vscode
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.example
