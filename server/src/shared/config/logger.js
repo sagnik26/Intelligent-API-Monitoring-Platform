@@ -1,5 +1,5 @@
 import winston from "winston";
-import config from "./index";
+import config from "./index.js";
 
 /**
  * Winston logger configuration
@@ -22,15 +22,22 @@ const logger = winston.createLogger({
   ],
 });
 
-if (config.node_env !== "production") {
-  logger.add(
-    new winston.transports.Console({
-      format: winston.format.combine(
-        winston.format.colorize(),
-        winston.format.simple(),
-      ),
-    }),
-  );
-}
+// Always log to stdout so `docker logs` / orchestrators can stream output (12-factor).
+// In production use JSON lines; locally use readable colorized output.
+logger.add(
+  new winston.transports.Console({
+    format:
+      config.node_env === "production"
+        ? winston.format.combine(
+            winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
+            winston.format.errors({ stack: true }),
+            winston.format.json(),
+          )
+        : winston.format.combine(
+            winston.format.colorize(),
+            winston.format.simple(),
+          ),
+  }),
+);
 
 export default logger;
